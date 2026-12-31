@@ -1,0 +1,34 @@
+{
+  "name": "turret",
+  "description": "The site and app at turret.live",
+  "homepage": "https://turret.live",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TURRET-LIVE/turret.git"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 5700",
+    "build": "next build",
+    "start": "next start -p 5700",
+    "typecheck": "tsc --noEmit",
+    "strings": "node scripts/extract-strings.mjs"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "viem": "2.58.10"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}
