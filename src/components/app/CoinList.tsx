@@ -8,7 +8,7 @@ import { ago, bps, tickerFrom, usd } from "@/lib/app/format";
 import { useT } from "@/lib/app/i18n";
 import type { Coin } from "@/lib/app/types";
 import { useWatch } from "@/lib/app/watch";
-import { coinHref, WatchStar } from "./coinbits";
+import { coinHref, Standing, WatchStar } from "./coinbits";
 import { GradCell, LineMark, Pair } from "./front";
 import { Ic } from "./icons";
 import { useStartCap } from "./Maker";
@@ -91,7 +91,7 @@ export function CoinList({ lead = [], tagOf, payers, sortable }: { lead?: Coin[]
                 <td className="n num">{i + 1}</td>
                 <td className="k-coin"><Link href={coinHref(c)}>
                   <img src={c.image ?? NO_PIC} alt="" loading="lazy" />
-                  <span><b>{c.name}</b><small>${c.symbol}{tagOf?.(c) ? <em className="t-ink">{tagOf(c)}</em> : null}{c.dividend && c.holderBps > 0 ? <em className="t-up">{t("Pays holders")}</em> : null}{c.dividend && c.burnBps > 0 ? <em className="t-terra">{t("Burns")}</em> : null}</small></span>
+                  <span><b>{c.name}</b><small>${c.symbol}<Standing c={c} />{tagOf?.(c) ? <em className="t-ink">{tagOf(c)}</em> : null}{c.dividend && c.holderBps > 0 ? <em className="t-up">{t("Pays holders")}</em> : null}{c.dividend && c.burnBps > 0 ? <em className="t-terra">{t("Burns")}</em> : null}</small></span>
                 </Link></td>
                 <td className="w-pair"><Pair s={c.quoteSymbol} /></td>
                 <td className="n"><b>{usd(c.mcapUsd)}</b><span className="only-s"><Pct v={c.change24h} /></span></td>

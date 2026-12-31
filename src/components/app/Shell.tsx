@@ -12,6 +12,7 @@ import { useT } from "@/lib/app/i18n";
 import type { Coin } from "@/lib/app/types";
 import { useWatch, watch } from "@/lib/app/watch";
 import { Boot } from "./Boot";
+import { Standing } from "./coinbits";
 import { Ic, type IconName } from "./icons";
 import { Rail } from "./Rail";
 import { toast, Toaster } from "./toast";
@@ -95,7 +96,7 @@ function Search({ onLeave }: { onLeave: () => void }) {
           ) : hits.map((c, i) => (
             <button key={c.address} type="button" className="v-search-row" data-at={i === at || undefined} onPointerEnter={() => setAt(i)} onClick={() => go(`/app/coin/${c.address}`)}>
               <CoinImg src={c.image} size={30} />
-              <span><b>{c.name}</b><small>${c.symbol} · {short(c.address)}</small></span>
+              <span><b>{c.name}</b><small>${c.symbol} · {short(c.address)} <Standing c={c} /></small></span>
               <span className="mono">{usd(c.mcapUsd)}</span>
               <Pct v={c.change24h} />
             </button>

@@ -6,5 +6,5 @@ export const LINKS = {
   creators: "/app/creators",
   docs: "/app/docs",
   terms: "/app/terms",
-  x: "#",
+  x: "https://x.com/turretobelisk",
 } as const;

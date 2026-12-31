@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { useApi } from "@/lib/app/api";
 import { ago, bps } from "@/lib/app/format";
 import { useT } from "@/lib/app/i18n";
-import { isOfficial } from "@/lib/app/official";
+import { standingOf } from "@/lib/app/official";
 import type { Coin, Stats } from "@/lib/app/types";
 import { useWatch, watch } from "@/lib/app/watch";
 import { Ic } from "./icons";
@@ -30,12 +30,22 @@ export function WatchStar({ coin }: { coin: Coin["address"] }) {
   );
 }
 
+/** Says which coin is TURRET's own, and which ones only share its name. Nothing for every other coin. */
+export function Standing({ c }: { c: Parameters<typeof standingOf>[0] }) {
+  const t = useT();
+  const s = standingOf(c);
+  if (!s) return null;
+  return s === "official"
+    ? <em className="k-real" title={t("This is TURRET's own coin")}><Ic n="check" />{t("Official")}</em>
+    : <em className="k-other" title={t("This is not TURRET's own coin")}>{t("Not official")}</em>;
+}
+
 /** Picture, name and ticker: the first cell of every coin row. */
-export function CoinCell({ c, size = 34, sub }: { c: Pick<Coin, "address" | "name" | "symbol" | "image">; size?: number; sub?: React.ReactNode }) {
+export function CoinCell({ c, size = 34, sub }: { c: Pick<Coin, "address" | "name" | "symbol" | "image"> & { links?: Coin["links"] }; size?: number; sub?: React.ReactNode }) {
   return (
     <Link className="v-coin" href={coinHref(c)}>
       <CoinImg src={c.image} size={size} />
-      <span><b>{c.name}</b><small>{sub ?? `$${c.symbol}`}</small></span>
+      <span><b>{c.name}</b><small>{sub ?? `$${c.symbol}`} <Standing c={c} /></small></span>
     </Link>
   );
 }
@@ -44,7 +54,6 @@ export function CoinCell({ c, size = 34, sub }: { c: Pick<Coin, "address" | "nam
 export function CoinTags({ c, max = 4 }: { c: Coin; max?: number }) {
   const t = useT();
   const tags: React.ReactNode[] = [];
-  if (isOfficial(c.address)) tags.push(<Chip key="o" tone="ink" icon="check">{t("Official")}</Chip>);
   tags.push(<Chip key="t" title={t("Trade tax, fixed at launch")}>{t("{x} tax", { x: bps(c.taxBps) })}</Chip>);
   if (c.dividend && c.holderBps > 0) tags.push(<Chip key="d" tone="up" icon="coins" title={t("Share of the tax paid to holders")}>{t("{x} to holders", { x: bps(c.holderBps) })}</Chip>);
   if (c.dividend && c.burnBps > 0) tags.push(<Chip key="b" tone="terra" icon="flame" title={t("Share of the tax used to buy back and burn")}>{t("{x} burn", { x: bps(c.burnBps) })}</Chip>);

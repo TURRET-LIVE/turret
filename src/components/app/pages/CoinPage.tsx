@@ -1,16 +1,18 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { Hex } from "viem";
 import { useApi, useNow } from "@/lib/app/api";
 import { erc20Abi, hookAbi, XL } from "@/lib/app/chain";
 import { ago, bps, dateTime, price as fmtPrice, quoteAmount, quoteDecimals, short, tokens as fmtTokens, units, usd } from "@/lib/app/format";
 import { useT, type TFn } from "@/lib/app/i18n";
+import { OFFICIAL_COIN, standingOf } from "@/lib/app/official";
 import { useTone } from "@/lib/app/tone";
 import type { Candle, Coin, CoinDetail, GuardFill, Holder, ScanResult, Stats, Trade } from "@/lib/app/types";
 import { watch } from "@/lib/app/watch";
 import { vars } from "@/lib/dom";
 import { Chart, toBars, type Bar } from "../Chart";
-import { CoinTags, useFresh, WatchStar } from "../coinbits";
+import { CoinTags, coinHref, Standing, useFresh, WatchStar } from "../coinbits";
 import { GuardForm } from "../GuardForm";
 import { Ic } from "../icons";
 import { Ticket } from "../Ticket";
@@ -306,7 +308,7 @@ export function CoinPage({ address }: { address: string }) {
       <header className="cp-head">
         <CoinImg src={c.image} size={92} />
         <div className="cp-id">
-          <div className="cp-name"><h1>{c.name}</h1><span className="mono">${c.symbol}</span><CoinTags c={c} max={6} /></div>
+          <div className="cp-name"><h1>{c.name}</h1><span className="mono">${c.symbol}</span><Standing c={c} /><CoinTags c={c} max={6} /></div>
           <div className="cp-sub">
             <span className="mono">{short(c.address, 8, 6)}<Copy text={c.address} label={t("Copy the contract address")} /></span>
             <span>{t("by")} <Addr a={c.creator} /></span>
@@ -323,6 +325,10 @@ export function CoinPage({ address }: { address: string }) {
           <Btn kind="line" size="s" icon="image" href={`/app/kit/${c.address}`}>{t("Launch Kit")}</Btn>
         </div>
       </header>
+
+      {standingOf(c) === "other" && OFFICIAL_COIN ? (
+        <p className="v-note v-note--warn cp-other"><span>{t("This coin is not TURRET's own. The official one is")} <Link href={coinHref({ address: OFFICIAL_COIN })}>$TURRET <span className="mono">{short(OFFICIAL_COIN, 6, 6)}</span></Link></span></p>
+      ) : null}
 
       <dl className="v-stats">
         <Stat label={t("Market cap")} value={<Tick v={c.mcapUsd}>{usd(c.mcapUsd)}</Tick>} sub={<Pct v={c.change24h} />} />

@@ -5,7 +5,7 @@ import { useApi } from "@/lib/app/api";
 import { usd } from "@/lib/app/format";
 import { useT } from "@/lib/app/i18n";
 import type { Coin, Leaderboard, Stats } from "@/lib/app/types";
-import { CoinCell, coinHref } from "../coinbits";
+import { CoinCell, coinHref, Standing } from "../coinbits";
 import { LineMark, SectionHead, Tinted } from "../front";
 import { Ic } from "../icons";
 import { NO_PIC } from "../Rail";
@@ -27,7 +27,7 @@ function Step({ c, place }: { c: Coin | undefined; place: 1 | 2 | 3 }) {
   return (
     <Tinted src={c.image} className={`r-step r-step--${place}`} href={coinHref(c)}>
       <img className="r-pic" src={c.image ?? NO_PIC} alt="" />
-      <em>{name}</em><b>{c.name}</b><span className="r-sub">${c.symbol}</span>
+      <em>{name}</em><b>{c.name}</b><span className="r-sub">${c.symbol} <Standing c={c} /></span>
       <strong>{usd(c.mcapUsd)}</strong><Pct v={c.change24h} />
       <LineMark data={c.spark} down={c.change24h < 0} />
     </Tinted>

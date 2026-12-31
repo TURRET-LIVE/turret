@@ -5,15 +5,15 @@ import { useLive } from "@/components/Live";
 import { useApi, useNow } from "@/lib/app/api";
 import { ago, bps, quoteDecimals, units, usd } from "@/lib/app/format";
 import { useT } from "@/lib/app/i18n";
-import { isOfficial } from "@/lib/app/official";
+import { isOfficial, OFFICIAL_COIN, standingOf } from "@/lib/app/official";
 import { useTone } from "@/lib/app/tone";
 import type { Coin } from "@/lib/app/types";
 import { vars } from "@/lib/dom";
 import { Area, full, useLine } from "./Area";
-import { coinHref } from "./coinbits";
+import { coinHref, Standing } from "./coinbits";
 import { Ic } from "./icons";
 import { NO_PIC } from "./Rail";
-import { Chip, Pct, QuoteLogo, Sk, Tick } from "./ui";
+import { Chip, Copy, Pct, QuoteLogo, Sk, Tick } from "./ui";
 
 export const Pair = ({ s }: { s: string }) => <span className="k-pair"><QuoteLogo symbol={s} />{s}</span>;
 export const Bar = ({ v }: { v: number }) => <span className="k-bar"><i style={{ transform: `scaleX(${Math.min(1, Math.max(0, v))})` }} /></span>;
@@ -48,6 +48,13 @@ export function TaxSplit({ parts }: { parts: [string, number][] }) {
   );
 }
 
+/** The address of TURRET's own coin, whole where there is room, cut in the middle where there is not. */
+function OfficialAddress() {
+  const t = useT();
+  const a = OFFICIAL_COIN!;
+  return <p className="k-ca"><b>{t("CA")}</b><span className="mono" title={a}><i>{a.slice(0, -10)}</i>{a.slice(-10)}</span><Copy text={a} label={t("Copy the contract address")} /></p>;
+}
+
 /** The coin in front: its picture, its numbers, who its tax pays, and its line. */
 export function Feature({ c, tag }: { c: Coin; tag?: string }) {
   const t = useT();
@@ -59,9 +66,10 @@ export function Feature({ c, tag }: { c: Coin; tag?: string }) {
       <Link className="k-feat-pic" href={coinHref(c)} tabIndex={-1} aria-hidden="true"><img src={c.image ?? NO_PIC} alt="" /></Link>
       <div className="k-feat-id">
         <h2><Link href={coinHref(c)}>{c.name}</Link></h2>
-        <p className="k-line"><span>${c.symbol}</span><Pair s={c.quoteSymbol} /><span>{now ? ago(c.createdAt, now) : ""}</span>{tag ? <em>{tag}</em> : null}</p>
+        <p className="k-line"><span>${c.symbol}</span><Pair s={c.quoteSymbol} /><span>{now ? ago(c.createdAt, now) : ""}</span><Standing c={c} />{tag ? <em>{tag}</em> : null}</p>
         <p className="k-cap"><b><Tick v={c.mcapUsd}>{full(c.mcapUsd)}</Tick></b><Pct v={c.change24h} /></p>
         <dl><div><dt>{t("24h volume")}</dt><dd>{usd(c.volume24hUsd)}</dd></div><div><dt>{t("Holders")}</dt><dd>{c.holders.toLocaleString("en-US")}</dd></div><div><dt>{t("Trade tax")}</dt><dd>{bps(c.taxBps)}</dd></div></dl>
+        {isOfficial(c.address) ? <OfficialAddress /> : null}
       </div>
       <div className="k-feat-side">
         <h3>{t("Who the {x} tax pays", { x: bps(c.taxBps) })}</h3>
@@ -84,7 +92,7 @@ export function MiniCoin({ c, tag }: { c: Coin; tag?: string }) {
   return (
     <Tinted src={c.image} className="k-mini" href={coinHref(c)}>
       <img src={c.image ?? NO_PIC} alt="" />
-      <span className="k-mini-t"><b>{c.name}</b><small>${c.symbol} <Pair s={c.quoteSymbol} />{tag ? <em>{tag}</em> : null}</small></span>
+      <span className="k-mini-t"><b>{c.name}</b><small>${c.symbol} <Standing c={c} />{tag ? <em>{tag}</em> : null}<Pair s={c.quoteSymbol} /></small></span>
       <span className="k-mini-v"><b>{usd(c.mcapUsd)}</b><Pct v={c.change24h} /></span>
       <LineMark data={c.spark} down={c.change24h < 0} />
     </Tinted>
@@ -126,7 +134,7 @@ export function PayCard({ c, okb }: { c: Coin; okb: number }) {
   const share = taxParts(c).holders;
   return (
     <Tinted src={c.image} className="k-pay" href={coinHref(c)}>
-      <img src={c.image ?? NO_PIC} alt="" /><span><b>{c.name}</b><small>${c.symbol}</small></span><strong>{usd(paidToHolders(c, okb))}</strong>
+      <img src={c.image ?? NO_PIC} alt="" /><span><b>{c.name}</b><small>${c.symbol} <Standing c={c} /></small></span><strong>{usd(paidToHolders(c, okb))}</strong>
       <Bar v={share / 100} />
       <small>{t("{x}% of the tax", { x: share % 1 ? share.toFixed(1) : share })}</small><small>{t("paid so far")}</small>
     </Tinted>
@@ -137,10 +145,10 @@ export const SectionHead = ({ title, href, more, children }: { title: string; hr
   <div className="k-head"><h2>{title}</h2>{href ? <Link href={href}>{more}<Ic n="right" /></Link> : children}</div>
 );
 
-/** What makes a coin stand first in the list, said on the card itself. */
+/** A paid place, said on the card itself. A coin that has to say whose it is says that first. */
 export function useLeadTag() {
   const t = useT();
-  return (c: Coin) => (isOfficial(c.address) ? t("Official") : c.boostedUntil ? t("Boosted") : undefined);
+  return (c: Coin) => (c.boostedUntil && !standingOf(c) ? t("Boosted") : undefined);
 }
 
 export const GradCell = ({ c }: { c: Coin }) => {

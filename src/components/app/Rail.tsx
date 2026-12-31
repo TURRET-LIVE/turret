@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { useApi, useNow } from "@/lib/app/api";
+import { isOfficial } from "@/lib/app/official";
 import { ago, amount, quoteDecimals, quoteSymbol, units, usd } from "@/lib/app/format";
 import { useT } from "@/lib/app/i18n";
 import type { Coin, TapeTrade } from "@/lib/app/types";
@@ -9,6 +10,12 @@ import { useWatch } from "@/lib/app/watch";
 import { EASE_OUT, reducedMotion } from "@/lib/dom";
 import { coinHref } from "./coinbits";
 import { Ic } from "./icons";
+
+/** Two coins can share a ticker: ours carries a check. */
+function Ours({ a }: { a: string }) {
+  const t = useT();
+  return isOfficial(a) ? <i className="k-ours" title={t("This is TURRET's own coin")}><Ic n="check" /></i> : null;
+}
 
 export const NO_PIC = "/assets/coin-none.svg";
 const GHOSTS = Array.from({ length: 30 }, (_, k) => 38 + ((k * 23) % 34));
@@ -73,7 +80,7 @@ export function Rail({ show }: { show: "trades" | "coins" }) {
             {trades?.slice(0, 32).map((x) => (
               <li key={x.id}>
                 <Link href={coinHref({ address: x.coin })}>
-                  <img src={x.coinInfo.image ?? NO_PIC} alt="" /><b>{x.coinInfo.symbol}</b><time>{now ? ago(x.timestamp, now) : ""}</time>
+                  <img src={x.coinInfo.image ?? NO_PIC} alt="" /><Ours a={x.coin} /><b>{x.coinInfo.symbol}</b><time>{now ? ago(x.timestamp, now) : ""}</time>
                   <span className={x.isBuy ? "v-up" : "v-down"}>{x.isBuy ? "+" : "−"}{amount(units(x.quoteAmount, quoteDecimals(x.coinInfo.quote)), quoteSymbol(x.coinInfo.quote))}</span>
                 </Link>
               </li>
@@ -85,7 +92,7 @@ export function Rail({ show }: { show: "trades" | "coins" }) {
           <h2>{t("New coins")}</h2>
           <Tape ids={newest ? newest.map((c) => c.address) : null} none={t("No coins here yet. The first one lands here the second it launches.")}>
             {newest?.slice(0, 32).map((c) => (
-              <li key={c.address}><Link href={coinHref(c)}><img src={c.image ?? NO_PIC} alt="" /><b>{c.symbol}</b><time>{now ? ago(c.createdAt, now) : ""}</time><span>{usd(c.mcapUsd)}</span></Link></li>
+              <li key={c.address}><Link href={coinHref(c)}><img src={c.image ?? NO_PIC} alt="" /><Ours a={c.address} /><b>{c.symbol}</b><time>{now ? ago(c.createdAt, now) : ""}</time><span>{usd(c.mcapUsd)}</span></Link></li>
             ))}
           </Tape>
         </>

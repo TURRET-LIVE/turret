@@ -875,7 +875,7 @@ body:has(.boot) .tapp *, body:has(.boot) .tapp *::before, body:has(.boot) .tapp 
 .r-step--3, .r-step[data-place="3"] { order: 3; min-height: 232px; }
 .r-step .r-pic { grid-row: 1 / 6; align-self: end; width: clamp(92px, 8.4vw, 140px); aspect-ratio: 1; border-radius: 20px; object-fit: cover; }
 .r-step--1 .r-pic, .r-step[data-place="1"] .r-pic { width: clamp(124px, 12.4vw, 206px); }
-.r-step em { grid-column: 2; font: 600 clamp(21px, 1.8vw, 29px)/1 var(--f-d); color: color-mix(in oklab, var(--c) 82%, #0b0f12); }
+.r-step > em { grid-column: 2; font: 600 clamp(21px, 1.8vw, 29px)/1 var(--f-d); color: color-mix(in oklab, var(--c) 82%, #0b0f12); }
 .r-step > b { grid-column: 2; margin-top: 8px; font: 600 clamp(18px, 1.5vw, 24px)/1.2 var(--f-d); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .r-sub { grid-column: 2; font-size: 14px; color: var(--ink2); }
 .r-step strong { grid-column: 2; margin-top: 10px; font: 600 clamp(24px, 2.1vw, 34px)/1.05 var(--f-d); font-variant-numeric: tabular-nums; }
@@ -1251,3 +1251,23 @@ body:has(.boot) .tapp *, body:has(.boot) .tapp *::before, body:has(.boot) .tapp 
 }
 /* a field that sits inside its own box shows the box's ring, not a second one */
 .tapp .v-search input:focus-visible, .tapp .cs-find input:focus-visible, .tapp .k-name:focus-visible, .tapp .tk-amount-row input:focus-visible { outline: 0; }
+
+/* whose coin it is: ours, or one that only shares the name */
+.tapp em.k-real, .tapp em.k-other { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border-radius: 7px; font-style: normal; font-weight: 600; font-size: 12.5px; line-height: 20px; white-space: nowrap; }
+.tapp em.k-real { background: var(--ink); color: #fff; }
+.tapp em.k-real svg { width: 13px; height: 13px; margin-left: -2px; color: #f0c674; stroke-width: 2.4; }
+.tapp em.k-other { background: #f7e3b5; color: #5f430d; }
+.k-feat .k-line em.k-real, .k-feat .k-line em.k-other, .cp-name em.k-real, .cp-name em.k-other { font-size: 14px; line-height: 26px; padding: 0 10px; border-radius: 8px; }
+/* these lines cut off what does not fit; whose coin it is must never be cut off */
+.k-mini-t small:has(.k-real, .k-other), .k-coin small:has(.k-real, .k-other) { height: auto; max-height: 46px; }
+.k-ca { display: flex; align-items: center; gap: 8px; min-width: 0; margin-top: 12px !important; font-size: 13.5px; }
+.k-pay small em.k-real, .k-pay small em.k-other { padding: 0 6px; font-size: 11.5px; line-height: 18px; }
+.k-ca > b { font-weight: 600; color: var(--ink2); }
+.k-ca > span { display: flex; min-width: 0; font-weight: 500; }
+.k-ca i { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; }
+/* sits on the corner of the picture, so the ticker keeps its room */
+.k-tape li > a > .k-ours { flex: none; align-self: flex-end; display: grid; place-items: center; width: 15px; height: 15px; margin: 0 -5px 4px -19px; border-radius: 50%; background: #f0c674; color: var(--ink); box-shadow: 0 0 0 1.5px #fff; }
+.k-tape .k-ours svg { width: 11px; height: 11px; stroke-width: 2.8; }
+.tapp .cp > .cp-other { padding: 12px 18px; border-radius: 14px; font-weight: 500; }
+.cp-other a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) { .k-feat .k-ca { grid-column: 1 / -1; margin-top: 0 !important; } }
